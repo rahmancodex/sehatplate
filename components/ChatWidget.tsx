@@ -77,7 +77,7 @@ const T2 = {
   menu: { en: "What would you like to do?", ur: "Aap kya karna chahte hain?" }, back: { en: "Welcome back", ur: "Wapis khush aamdeed" }, cancel: { en: "Cancel", ur: "Cancel" }, menuBtn: { en: "Menu", ur: "Menu" },
   saved2: { en: "Saved on this device, so I'll remember you next time.", ur: "Is device par save ho gaya, agli dafa yaad rahega." },
   more: { en: "Anything else?", ur: "Aur kuch?" }, tipsQ: { en: "Pick a topic or type your own question:", ur: "Topic chunein ya apna sawal likhein:" },
-  consult: { en: "I can't give medical advice, but you can send a consultation request with your results. It opens a ready message you can send.", ur: "Main medical mashwara nahi de sakta, lekin aap apni results ke saath consultation request bhej sakte hain. Tayyar message khul jata hai." },
+  consult: { en: "I can't give medical advice, but you can send Izma Zahir a consultation request with your results. It opens a ready message you can send.", ur: "Main medical mashwara nahi de sakta, lekin aap apni results ke saath Izma Zahir ko consultation request bhej sakte hain. Tayyar message khul jata hai." },
   openC: { en: "Request a consultation", ur: "Consultation request" }, meal: { en: "Here are a few ideas near", ur: "Ye kuch idea hain taqreeban" },
   thanks: { en: "Anytime! Stay healthy 💚", ur: "Koi baat nahi! Sehatmand rahein 💚" }, noMed: { en: "General guidance only, not medical advice.", ur: "Sirf aam rehnumai, medical mashwara nahi." },
 };

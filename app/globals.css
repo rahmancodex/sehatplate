@@ -377,3 +377,14 @@ textarea.in{font-family:inherit}
 .chatq.scroll::-webkit-scrollbar{display:none}
 .chatq.scroll .chip,.chatq .chip{flex:none;white-space:nowrap}
 .chip.ghost{background:transparent;border-style:dashed}
+
+.provider{display:flex;gap:14px;align-items:center;background:var(--lime);border:var(--bd);border-radius:22px;box-shadow:var(--sh);padding:14px 16px}
+.pav{width:56px;height:56px;flex:none;border-radius:50%;background:var(--forest);color:var(--lime);border:var(--bd);display:grid;place-items:center;font:800 20px "Bricolage Grotesque"}
+.pname{font:800 20px "Bricolage Grotesque";display:block}
+.dodont{display:grid;gap:12px;margin-top:14px}
+.dodont>div{background:#fff;border:var(--bd);border-radius:18px;padding:12px 14px}
+.dodont ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.dodont .dont{background:#FFF1EC}
+.cstep{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.cstep span{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;font:800 14px Inter;flex:none}
+@media(min-width:700px){.dodont{grid-template-columns:1fr 1fr}}

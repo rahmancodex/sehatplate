@@ -6,7 +6,7 @@ import { PageHead, Seg } from "../components/ui";
 
 type Cat = "all" | "body" | "food" | "move" | "mind";
 const T: { to: string; em: string; t: string; d: string; c: string; cat: Exclude<Cat, "all">; feat?: boolean }[] = [
-  { to: "/consult", em: "🩺", t: "Consultation", d: "Send your results to a health guide", c: "#FFD3A8", cat: "body", feat: true },
+  { to: "/consult", em: "🩺", t: "Consultation", d: "Request guidance from Izma Zahir", c: "#FFD3A8", cat: "body", feat: true },
   { to: "/report", em: "📄", t: "Health report", d: "Wellness score, radar and a PDF to download", c: "#C8F169", cat: "body", feat: true },
   { to: "/body", em: "📏", t: "Body check", d: "Waist, body fat, hip ratio", c: "#F8C9A0", cat: "body" },
   { to: "/composition", em: "🧬", t: "Body composition", d: "Lean mass, fat mass, roundness", c: "#F8C9A0", cat: "body" },
