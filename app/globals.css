@@ -351,3 +351,29 @@ a.chip:active{background:var(--lime)}
 .tipcard>span{font-size:28px;animation:bob 2.4s ease-in-out infinite}
 .tipcard b{font:800 13px Inter;letter-spacing:.08em;text-transform:uppercase}
 .tipcard p{font-weight:600;font-size:14px;margin-top:2px}
+
+/* option cards */
+.opts{display:grid;gap:8px}
+.opts.c1{grid-template-columns:1fr}.opts.c2{grid-template-columns:1fr 1fr}.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative;display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:var(--bd);border-radius:16px;padding:10px 11px;min-width:0;transition:background .2s,box-shadow .2s}
+.opt.on{background:var(--lime);box-shadow:0 4px 0 var(--ink)}
+.opt .oi{font-size:24px;flex:none;width:38px;height:38px;border-radius:12px;border:2px solid var(--ink);background:var(--cream);display:grid;place-items:center}
+.opt.on .oi{background:#fff}
+.opt .ot{display:block;min-width:0}.opt .ot b{display:block;font:800 14px "Bricolage Grotesque";line-height:1.1}
+.opt .ot small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.25;margin-top:2px}
+.opt.on .ot small{color:#2b4a39}
+.opt .ock{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;font:800 12px Inter}
+@media(max-width:380px){.opts.c3{grid-template-columns:1fr 1fr}}
+.scalerow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sc{border:var(--bd);background:#fff;border-radius:12px;padding:9px 0;font:800 16px "Bricolage Grotesque";transition:background .2s}
+.sc.on{background:var(--ink);color:var(--lime)}
+.scaletxt{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:var(--muted);margin-top:5px}
+.scaletxt span:nth-child(2){color:var(--ink);text-align:center;flex:1}
+.fpick{position:relative}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.reqpre{white-space:pre-wrap;word-break:break-word;background:#fff;border:2px dashed var(--ink);border-radius:14px;padding:12px;font:600 13px/1.5 Inter;margin:0 0 12px;max-height:340px;overflow:auto}
+textarea.in{font-family:inherit}
+.chatq.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chatq.scroll::-webkit-scrollbar{display:none}
+.chatq.scroll .chip,.chatq .chip{flex:none;white-space:nowrap}
+.chip.ghost{background:transparent;border-style:dashed}

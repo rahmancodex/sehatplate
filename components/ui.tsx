@@ -132,3 +132,32 @@ export function ScaleBar({ segs, value, lo, hi }: { segs: [number, number, strin
 }
 
 export const Legend = ({ items }: { items: [string, string][] }) => <div className="leg">{items.map(([c, t]) => <span key={t}><i style={{ background: c }} />{t}</span>)}</div>;
+
+/* ---------- Option cards (nicer than a dropdown) ---------- */
+export interface CardOpt<T extends string | number> { value: T; icon: string; title: string; desc?: string }
+export function ChoiceCards<T extends string | number>({ value, onChange, options, cols = 2 }: { value: T; onChange: (v: T) => void; options: CardOpt<T>[]; cols?: 1 | 2 | 3 }) {
+  return (
+    <div className={"opts c" + cols} role="radiogroup">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <motion.button key={String(o.value)} type="button" role="radio" aria-checked={on} className={"opt" + (on ? " on" : "")} onClick={() => onChange(o.value)} whileTap={{ scale: 0.96 }} animate={{ y: on ? -2 : 0 }} transition={{ type: "spring", stiffness: 500, damping: 28 }}>
+            <span className="oi">{o.icon}</span>
+            <span className="ot"><b>{o.title}</b>{o.desc && <small>{o.desc}</small>}</span>
+            {on && <motion.span className="ock" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>✓</motion.span>}
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 0..n scale row for questionnaires. */
+export function ScaleRow({ value, onChange, labels }: { value: number | null; onChange: (v: number) => void; labels: string[] }) {
+  return (
+    <div>
+      <div className="scalerow">{labels.map((_, i) => <motion.button key={i} type="button" className={"sc" + (value === i ? " on" : "")} onClick={() => onChange(i)} whileTap={{ scale: 0.9 }} aria-label={labels[i]}>{i}</motion.button>)}</div>
+      <div className="scaletxt"><span>{labels[0]}</span><span>{value != null ? labels[value] : ""}</span><span>{labels[labels.length - 1]}</span></div>
+    </div>
+  );
+}

@@ -1,16 +1,18 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Download, FileDown, RotateCcw, Send, X } from "lucide-react";
+import Link from "next/link";
+import { Bot, FileDown, RotateCcw, Send, X } from "lucide-react";
 import { ShareBar, type ShareData } from "./share";
 import { toast, party } from "./ui";
-import { bmi as calcBmi, bmiCategory, calorieTarget, healthyRange, waterLitres, glassesFor, CUTOFFS } from "../lib/calc";
-import { BMI_META } from "../data/content";
+import { bmi as calcBmi, bmiCategory, calorieTarget, healthyRange, waterLitres, glassesFor, CUTOFFS, weightDelta, proteinCombos, proteinPerDay, bedtimes, fmtClock, type ProteinLevel } from "../lib/calc";
+import { BMI_META, PROTEIN_FOODS } from "../data/content";
+import { FOODS } from "../data/foods";
 import { buildReport } from "../lib/report";
 import { useStore } from "../store/useStore";
 
 type Lang = "en" | "ur";
-type A = { name?: string; age?: number; sex?: "m" | "f"; heightCm?: number; weightKg?: number; activity?: number; goal?: number; waist?: number | null; sleep?: number | null };
+type A = { name?: string; age?: number; sex?: "m" | "f"; heightCm?: number; weightKg?: number; activity?: number; goal?: number; waist?: number | null; sleep?: number | null; level?: number; hot?: number; wake?: number; meal?: string };
 interface Msg { from: "bot" | "me"; text?: string; node?: ReactNode }
 interface Step { key: keyof A; q: Record<Lang, string>; kind: "text" | "num" | "choice" | "optnum"; choices?: { label: Record<Lang, string>; value: number | string }[]; parse?: (s: string) => unknown | null; err?: Record<Lang, string> }
 
@@ -35,6 +37,30 @@ const STEPS: Step[] = [
   { key: "waist", kind: "optnum", q: { en: "Waist size in cm? (belly button level, or Skip)", ur: "Kamar kitni hai cm mein? (ya Skip karein)" }, parse: (s) => { const n = num(s); return n >= 50 && n <= 160 ? Math.round(n) : null; }, err: { en: "Type cm like 85, or tap Skip.", ur: "85 jaisa likhein ya Skip dabayein." } },
   { key: "sleep", kind: "optnum", q: { en: "Hours of sleep a night? (or Skip)", ur: "Raat ko kitne ghante sote hain? (ya Skip)" }, parse: (s) => { const n = num(s); return n >= 2 && n <= 14 ? n : null; }, err: { en: "Type hours like 7, or tap Skip.", ur: "7 jaisa likhein ya Skip dabayein." } },
 ];
+const parseWake = (s: string) => { const m = s.toLowerCase().match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); if (m[3] === "pm" && h < 12) h += 12; if (m[3] === "am" && h === 12) h = 0; return h < 24 && mi < 60 ? h * 60 + mi : null; };
+const EXTRA: Step[] = [
+  { key: "level", kind: "choice", q: { en: "How much protein do you need?", ur: "Aap ko kitni protein chahiye?" }, choices: [{ label: { en: "Normal (0.8 g/kg)", ur: "Aam (0.8 g/kg)" }, value: 0.8 }, { label: { en: "Active (1.2)", ur: "Active (1.2)" }, value: 1.2 }, { label: { en: "Gym / muscle (1.6)", ur: "Gym / muscle (1.6)" }, value: 1.6 }] },
+  { key: "hot", kind: "choice", q: { en: "How is the weather and your day?", ur: "Mausam aur aap ka din kaisa hai?" }, choices: [{ label: { en: "Normal day", ur: "Aam din" }, value: 0 }, { label: { en: "Hot or sweaty", ur: "Garmi / paseena" }, value: 1 }] },
+  { key: "wake", kind: "text", q: { en: "What time do you need to wake up? Like 6:30 am", ur: "Kis waqt uthna hai? Jaise 6:30 am" }, parse: parseWake, err: { en: "Try a time like 6:30 am or 7.", ur: "6:30 am ya 7 jaisa waqt likhein." } },
+  { key: "meal", kind: "choice", q: { en: "Which meal do you want an idea for?", ur: "Kis meal ka idea chahiye?" }, choices: [{ label: { en: "Breakfast", ur: "Nashta" }, value: "breakfast" }, { label: { en: "Lunch", ur: "Lunch" }, value: "lunch" }, { label: { en: "Dinner", ur: "Raat ka khana" }, value: "dinner" }, { label: { en: "Snack", ur: "Snack" }, value: "snack" }] },
+];
+const S = (k: keyof A) => [...STEPS, ...EXTRA].find((s) => s.key === k)!;
+type FlowId = "report" | "bmi" | "protein" | "water" | "sleep" | "meal";
+const FLOW_KEYS: Record<FlowId, (keyof A)[]> = {
+  report: ["name", "age", "sex", "heightCm", "weightKg", "activity", "goal", "waist", "sleep"],
+  bmi: ["heightCm", "weightKg"], protein: ["weightKg", "level"], water: ["weightKg", "hot"], sleep: ["wake"], meal: ["meal", "sex", "age", "heightCm", "weightKg", "activity", "goal"],
+};
+const MENU: { id: FlowId | "consult" | "tips" | "update"; icon: string; en: string; ur: string }[] = [
+  { id: "report", icon: "📋", en: "My report", ur: "Meri report" }, { id: "bmi", icon: "⚖️", en: "BMI", ur: "BMI" }, { id: "protein", icon: "💪", en: "Protein plan", ur: "Protein plan" },
+  { id: "water", icon: "💧", en: "Water", ur: "Paani" }, { id: "sleep", icon: "😴", en: "Sleep time", ur: "Neend ka waqt" }, { id: "meal", icon: "🍽️", en: "Meal idea", ur: "Khane ka idea" },
+  { id: "consult", icon: "🩺", en: "Consultation", ur: "Consultation" }, { id: "tips", icon: "💡", en: "Health tips", ur: "Health tips" },
+];
+const TIPS: { en: string; ur: string; q: string }[] = [
+  { en: "Lose weight", ur: "Wazan kam", q: "weight loss" }, { en: "Gain muscle", ur: "Wazan barhana", q: "gain muscle" }, { en: "Less sugar", ur: "Kam cheeni", q: "sugar" }, { en: "Better sleep", ur: "Behtar neend", q: "sleep" },
+  { en: "Stress", ur: "Tension", q: "stress" }, { en: "Belly fat", ur: "Pait ki charbi", q: "belly fat" }, { en: "Blood pressure", ur: "Blood pressure", q: "blood pressure" }, { en: "Vitamin D", ur: "Vitamin D", q: "vitamin d" },
+  { en: "Fasting", ur: "Roza", q: "fasting" }, { en: "Gym food", ur: "Gym khana", q: "gym" }, { en: "Acidity", ur: "Acidity", q: "acidity" }, { en: "Iron", ur: "Khoon ki kami", q: "iron" },
+];
+
 
 const T = {
   hi: { en: "Hi! I'm Sehat Buddy 👋 I'll ask a few quick questions and make your health report. You can download it as a PDF or picture.", ur: "Assalam o Alaikum! Main Sehat Buddy hoon 👋 Chand sawal poochhunga aur aap ki health report banaunga. PDF ya picture mein download kar sakte hain." },
@@ -47,7 +73,29 @@ const T = {
   tools: { en: "Open full tools", ur: "Saare tools dekhein" }, apply: { en: "Save to my profile", ur: "Profile mein save karein" }, saved: { en: "Saved. All tools now use your numbers.", ur: "Save ho gaya. Ab saare tools aap ke numbers use karenge." },
 };
 
+const T2 = {
+  menu: { en: "What would you like to do?", ur: "Aap kya karna chahte hain?" }, back: { en: "Welcome back", ur: "Wapis khush aamdeed" }, cancel: { en: "Cancel", ur: "Cancel" }, menuBtn: { en: "Menu", ur: "Menu" },
+  saved2: { en: "Saved on this device, so I'll remember you next time.", ur: "Is device par save ho gaya, agli dafa yaad rahega." },
+  more: { en: "Anything else?", ur: "Aur kuch?" }, tipsQ: { en: "Pick a topic or type your own question:", ur: "Topic chunein ya apna sawal likhein:" },
+  consult: { en: "I can't give medical advice, but you can send a consultation request with your results. It opens a ready message you can send.", ur: "Main medical mashwara nahi de sakta, lekin aap apni results ke saath consultation request bhej sakte hain. Tayyar message khul jata hai." },
+  openC: { en: "Request a consultation", ur: "Consultation request" }, meal: { en: "Here are a few ideas near", ur: "Ye kuch idea hain taqreeban" },
+  thanks: { en: "Anytime! Stay healthy 💚", ur: "Koi baat nahi! Sehatmand rahein 💚" }, noMed: { en: "General guidance only, not medical advice.", ur: "Sirf aam rehnumai, medical mashwara nahi." },
+};
+
 const QA: { k: RegExp; en: string; ur: string }[] = [
+  { k: /^\s*(hi|hello|hey|salam|assalam|aoa)\b/i, en: "Hello! 👋 Tap a button below or ask me anything about food, weight, sleep or fitness.", ur: "Assalam o Alaikum! 👋 Neeche button dabayein ya khane, wazan, neend ya fitness ke baare mein poochein." },
+  { k: /(thank|shukr|thanks)/i, en: "Anytime! Stay healthy 💚", ur: "Koi baat nahi! Sehatmand rahein 💚" },
+  { k: /(belly|pait|tummy|waist|kamar)/i, en: "You can't spot-reduce fat, but waist shrinks with a small calorie deficit, daily 30 minute walks, more protein and fibre, and less sugar. Keep waist under half your height.", ur: "Sirf pait ki charbi kam nahi hoti, lekin thori calorie deficit, roz 30 minute walk, zyada protein/fibre aur kam cheeni se kamar kam hoti hai. Kamar qad ke aadhe se kam rakhein." },
+  { k: /(blood pressure|bp|hypertension|salt|namak)/i, en: "Keep salt under 5 g a day, eat fruit and veg, walk, and keep weight healthy. Normal is below 120/80. Check the BP tool, and see a doctor if it stays 140/90 or more.", ur: "Namak roz 5 g se kam, phal sabziyan, walk aur sehatmand wazan. Normal 120/80 se neeche. BP tool dekhein, 140/90 se upar rahe to doctor se milein." },
+  { k: /(vitamin ?d|dhoop|sunlight)/i, en: "Many people in Pakistan are low in vitamin D. 15 to 20 minutes of midday sun on arms and legs a few times a week helps. Ask a doctor about a test before taking supplements.", ur: "Pakistan mein bohat logon mein vitamin D kam hota hai. Hafte mein kai dafa dopahar ki dhoop 15-20 minute lein. Supplement se pehle test karwayein." },
+  { k: /(roza|fast|ramad|ramzan|iftar|sehri)/i, en: "For Ramadan: have dates and water at iftar, then a normal meal, not a feast. At sehri eat protein and slow carbs like eggs, daal, oats and dahi, and drink plenty of water between iftar and sehri.", ur: "Ramzan mein iftar par khajoor aur paani, phir normal khana. Sehri mein anday, daal, oats, dahi aur khoob paani. Tali cheezein kam rakhein." },
+  { k: /(gym|supplement|whey|creatine|pre.?workout)/i, en: "Food first: eggs, chicken, daal, milk and dahi cover most needs. Whey is just convenient protein, and creatine is well studied, but check with a doctor if you have kidney problems.", ur: "Pehle khana: anday, chicken, daal, doodh, dahi. Whey sirf asaan protein hai, creatine par tehqeeq hai, lekin gurday ka masla ho to doctor se poochein." },
+  { k: /(acid|gas|heartburn|seene mein jalan|hazma|digest|qabz|constipation)/i, en: "Eat smaller meals, avoid lying down for 2 hours after eating, cut very spicy and fried food, add fibre and water. If it happens often or with pain or weight loss, see a doctor.", ur: "Chhote meals lein, khane ke 2 ghante tak na letein, tikha aur tala kam karein, fibre aur paani barhayein. Bar bar ho ya dard/wazan kam ho to doctor se milein." },
+  { k: /(iron|anemi|anaemi|khoon ki kami|hemoglobin|weak|kamzori)/i, en: "Iron comes from red meat, liver, daal, chana, spinach and dates. Add lemon or orange for absorption and keep chai away from meals. Get a blood test before taking iron tablets.", ur: "Iron gosht, kaleji, daal, chana, palak aur khajoor mein hota hai. Lemon ke saath lein aur khane ke saath chai na pien. Goliyan lene se pehle blood test karwayein." },
+  { k: /(cholesterol|heart|dil|ghee|oil|tel)/i, en: "Use less ghee and oil, swap fried snacks for nuts, eat daal, oats and fish, and walk daily. Check cholesterol with a blood test, especially if family members have heart disease.", ur: "Ghee aur tel kam, tale hue snacks ki jagah nuts, daal, oats aur machli, aur roz walk. Khaas kar khandan mein dil ka masla ho to cholesterol test karwayein." },
+  { k: /(skin|hair|baal|jild)/i, en: "Skin and hair like protein, water, sleep and a varied diet with fruit and veg. Sudden hair loss or skin changes are worth a doctor visit.", ur: "Jild aur baalon ko protein, paani, neend aur phal sabziyan chahiye. Achanak baal girna ya jild ki tabdili ho to doctor se milein." },
+  { k: /(snack|bhook|hunger|craving)/i, en: "Try roasted chana, a banana, dahi, a handful of nuts or fruit chaat. Drink water first, since thirst can feel like hunger.", ur: "Bhuna chana, kela, dahi, mutthi bhar nuts ya fruit chaat try karein. Pehle paani pien, pyaas kabhi bhook lagti hai." },
+
   { k: /(chest pain|suicide|kill myself|self.?harm|khud ?kushi|marna chahta|marna chahti)/i, en: "DANGER", ur: "DANGER" },
   { k: /protein/i, en: "Most adults need 0.8 g per kg a day, and 1.2 to 1.6 g per kg if you train. Eggs, daal, chicken, dahi and paneer all help. Try the Protein planner.", ur: "Aam tor par 0.8 g per kg roz, aur gym karne walon ko 1.2-1.6 g per kg. Anday, daal, chicken, dahi aur paneer madadgar hain. Protein planner dekhein." },
   { k: /(lose|weight loss|fat loss|slim|wazan kam|motapa|mota|patla)/i, en: "Aim to lose 0.25 to 0.5 kg a week: eat about 300 to 500 kcal less than you burn, cut sugary drinks and fried food, walk daily and get 7 hours of sleep. Crash diets backfire.", ur: "Hafte mein 0.25-0.5 kg kam karna behtar hai: roz 300-500 kcal kam khayein, meethay drinks aur tali cheezein kam karein, roz walk karein aur 7 ghante soyein. Crash diet se bachein." },
@@ -64,48 +112,97 @@ const QA: { k: RegExp; en: string; ur: string }[] = [
 ];
 
 export default function ChatWidget() {
+  const { profile, setProfile } = useStore();
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
   const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [i, setI] = useState(0);
+  const [flow, setFlow] = useState<{ id: FlowId; keys: (keyof A)[]; idx: number } | null>(null);
   const [ans, setAns] = useState<A>({});
+  const [tips, setTips] = useState(false);
   const [txt, setTxt] = useState("");
   const [typing, setTyping] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const l = lang;
+  const known = !!profile.name;
 
   const botSay = (m: Msg, delay = 450) => { setTyping(true); return new Promise<void>((res) => setTimeout(() => { setMsgs((x) => [...x, m]); setTyping(false); res(); }, delay)); };
+  const me = (text: string) => setMsgs((x) => [...x, { from: "me", text }]);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, typing, open]);
-  useEffect(() => { if (open && !started.current) { started.current = true; botSay({ from: "bot", text: T.hi[l] }, 200).then(() => botSay({ from: "bot", text: STEPS[0].q[l] }, 500)); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  const greet = () => botSay({ from: "bot", text: known ? `${T2.back[l]}, ${profile.name}! 👋 ${T2.menu[l]}` : `${T.hi[l]} ${T2.menu[l]}` }, 250);
+  useEffect(() => { if (open && !started.current) { started.current = true; greet(); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  const restart = () => { started.current = true; setMsgs([]); setFlow(null); setAns({}); setTxt(""); setTips(false); setTimeout(() => greet(), 50); };
 
-  const restart = () => { started.current = false; setMsgs([]); setI(0); setAns({}); setTxt(""); setTimeout(() => { started.current = true; botSay({ from: "bot", text: T.hi[l] }, 200).then(() => botSay({ from: "bot", text: STEPS[0].q[l] }, 500)); }, 50); };
+  const saved = (): A => ({ name: profile.name, age: profile.age, sex: profile.sex, heightCm: profile.heightCm, weightKg: profile.weightKg, activity: profile.activity, goal: profile.goalKgPerWeek, waist: profile.waistCm ?? null, sleep: profile.sleepHours ?? null });
 
-  const finish = async (a: A) => {
+  const report = async (a: A) => {
     const b = calcBmi(a.weightKg!, a.heightCm!), cat = bmiCategory(b, "asia"), meta = BMI_META[cat], hr = healthyRange(a.heightCm!, "asia");
     const c = calorieTarget(a.sex!, a.weightKg!, a.heightCm!, a.age!, a.activity!, a.goal!), wl = waterLitres(a.weightKg!, 0.2, false);
+    setProfile({ name: a.name, age: a.age, sex: a.sex, heightCm: a.heightCm, weightKg: a.weightKg, activity: a.activity, goalKgPerWeek: a.goal, cutoff: "asia", ...(a.waist ? { waistCm: a.waist } : {}), ...(a.sleep ? { sleepHours: a.sleep } : {}) });
     await botSay({ from: "bot", text: T.done[l] }, 700);
     await botSay({ from: "bot", node: <ReportCard a={a} b={b} meta={meta} hr={hr} c={c} wl={wl} lang={l} /> }, 400);
-    party(60); await botSay({ from: "bot", text: T.ask[l] }, 600);
+    party(60); await botSay({ from: "bot", text: T2.saved2[l] }, 500);
   };
 
+  const run = async (id: FlowId, a: A) => {
+    const say = (text: string, d = 600) => botSay({ from: "bot", text }, d);
+    if (id === "report") await report(a);
+    else if (id === "bmi") {
+      const b = calcBmi(a.weightKg!, a.heightCm!), cat = bmiCategory(b, "asia"), hr = healthyRange(a.heightCm!, "asia"), d = weightDelta(a.weightKg!, a.heightCm!, "asia");
+      await say(`BMI ${b.toFixed(1)} · ${BMI_META[cat].name}. ${l === "en" ? "Healthy weight for your height" : "Aap ke qad ka sehatmand wazan"}: ${hr.lo}-${hr.hi} kg. ${d.dir === "ok" ? (l === "en" ? "You are in range 🎉" : "Aap range mein hain 🎉") : d.dir === "lose" ? (l === "en" ? `About ${d.kg} kg to lose, slowly.` : `Taqreeban ${d.kg} kg aahista kam karein.`) : (l === "en" ? `About ${d.kg} kg to gain.` : `Taqreeban ${d.kg} kg barhayein.`)} ${l === "en" ? "(South Asian cut-offs)" : "(South Asian cut-offs)"}`);
+    } else if (id === "protein") {
+      const t = proteinPerDay(a.weightKg!, a.level as ProteinLevel), per = Math.round(t / 4), cs = proteinCombos(PROTEIN_FOODS, per, Math.random, 2);
+      await say(l === "en" ? `You need about ${t} g of protein a day. That is roughly ${per} g per meal over 4 meals.` : `Aap ko roz taqreeban ${t} g protein chahiye. Yani 4 meals mein taqreeban ${per} g har meal.`);
+      if (cs.length) await botSay({ from: "bot", node: <div>{cs.map((c, k) => <div key={k} style={{ marginTop: k ? 8 : 0 }}><b>{l === "en" ? "Idea" : "Idea"} {k + 1} · {Math.round(c.protein)} g · {Math.round(c.kcal)} kcal</b><br />{c.picks.map((p) => `${p.food.emoji} ${p.mult === 1 ? "" : p.mult + "× "}${p.food.name}`).join(" + ")}</div>)}</div> }, 400);
+    } else if (id === "water") {
+      const w = waterLitres(a.weightKg!, 0.2, a.hot === 1);
+      await say(l === "en" ? `About ${w.toFixed(1)} litres a day, which is ${glassesFor(w)} glasses. Sip through the day, and drink more if your urine is dark.` : `Roz taqreeban ${w.toFixed(1)} litre, yani ${glassesFor(w)} glass. Din bhar thora thora pien, peshab gehra ho to zyada.`);
+    } else if (id === "sleep") {
+      const bt = bedtimes(a.wake!);
+      await botSay({ from: "bot", node: <div><b>{l === "en" ? `To wake at ${fmtClock(a.wake!)}, go to bed at:` : `${fmtClock(a.wake!)} par uthne ke liye soyein:`}</b>{bt.map((b) => <div key={b.cycles}>{fmtClock(b.at)} · {b.hours} {l === "en" ? "hours" : "ghante"} ({b.cycles} {l === "en" ? "cycles" : "cycles"})</div>)}<div className="xs muted" style={{ marginTop: 4 }}>{l === "en" ? "Includes about 15 minutes to fall asleep." : "Neend aane ke 15 minute shamil hain."}</div></div> }, 500);
+    } else if (id === "meal") {
+      const c = calorieTarget(a.sex!, a.weightKg!, a.heightCm!, a.age!, a.activity!, a.goal!), share = { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snack: 0.1 }[a.meal as string] ?? 0.3, t = Math.round(c.target * share);
+      const pool = FOODS.filter((f) => f.kcal >= t * 0.75 && f.kcal <= t * 1.25 && f.protein >= 3).sort(() => Math.random() - 0.5).slice(0, 3);
+      await say(`${T2.meal[l]} ${t} kcal:`);
+      await botSay({ from: "bot", node: <div>{pool.length ? pool.map((f) => <div key={f.id} style={{ marginTop: 4 }}><b>{f.name}</b> · {f.serving}<br /><span className="xs muted">{f.kcal} kcal · {f.protein} g protein</span></div>) : (l === "en" ? "No match, try the Diary tool." : "Koi match nahi, Diary tool try karein.")}</div> }, 400);
+    }
+    await botSay({ from: "bot", text: T2.more[l] }, 500);
+  };
+
+  const ask = async (t: string) => {
+    me(t); const hit = QA.find((q) => q.k.test(t));
+    await botSay({ from: "bot", text: hit ? (hit.en === "DANGER" ? T.danger[l] : hit[l]) : T.unknown[l] }, 600);
+  };
+
+  const begin = async (id: FlowId, label: string) => {
+    if (typing) return; setTips(false); me(label);
+    const base: A = id === "report" || !known ? {} : saved();
+    const keys = FLOW_KEYS[id].filter((k) => base[k] == null);
+    setAns(base);
+    if (!keys.length) { await run(id, base); return; }
+    setFlow({ id, keys, idx: 0 }); await botSay({ from: "bot", text: S(keys[0]).q[l] });
+  };
   const advance = async (value: unknown, shown: string) => {
-    const step = STEPS[i], next = { ...ans, [step.key]: value } as A;
-    setAns(next); setMsgs((x) => [...x, { from: "me", text: shown }]); setTxt("");
-    if (i + 1 < STEPS.length) { setI(i + 1); await botSay({ from: "bot", text: STEPS[i + 1].q[l] }); } else { setI(i + 1); await finish(next); }
+    if (!flow) return; const key = flow.keys[flow.idx], next = { ...ans, [key]: value } as A;
+    setAns(next); me(shown); setTxt("");
+    if (flow.idx + 1 < flow.keys.length) { setFlow({ ...flow, idx: flow.idx + 1 }); await botSay({ from: "bot", text: S(flow.keys[flow.idx + 1]).q[l] }); }
+    else { const id = flow.id; setFlow(null); await run(id, next); }
+  };
+  const menuPick = async (id: (typeof MENU)[number]["id"], label: string) => {
+    if (id === "tips") { setTips(true); me(label); await botSay({ from: "bot", text: T2.tipsQ[l] }, 350); return; }
+    if (id === "consult") { if (typing) return; me(label); await botSay({ from: "bot", node: <div>{T2.consult[l]}<div style={{ marginTop: 8 }}><Link href="/consult/" className="btn sm or">{T2.openC[l]}</Link></div><div className="xs muted" style={{ marginTop: 6 }}>{T2.noMed[l]}</div></div> }, 500); return; }
+    if (id === "update" ) return;
+    await begin(id, label);
   };
   const submit = async () => {
     const t = txt.trim(); if (!t || typing) return;
-    if (i >= STEPS.length) { // free Q&A
-      setMsgs((x) => [...x, { from: "me", text: t }]); setTxt("");
-      const hit = QA.find((q) => q.k.test(t));
-      await botSay({ from: "bot", text: hit ? (hit.en === "DANGER" ? T.danger[l] : hit[l === "en" ? "en" : "ur"]) : T.unknown[l] }, 600); return;
-    }
-    const s = STEPS[i], v = s.parse ? s.parse(t) : t;
-    if (v == null) { setMsgs((x) => [...x, { from: "me", text: t }]); setTxt(""); await botSay({ from: "bot", text: s.err?.[l] ?? "?" }, 350); return; }
+    if (!flow) { setTxt(""); setTips(false); await ask(t); return; }
+    const s = S(flow.keys[flow.idx]), v = s.parse ? s.parse(t) : t;
+    if (v == null) { me(t); setTxt(""); await botSay({ from: "bot", text: s.err?.[l] ?? "?" }, 350); return; }
     await advance(v, t);
   };
-  const step = STEPS[i];
+  const step = flow ? S(flow.keys[flow.idx]) : null;
+  const cancel = () => { setFlow(null); setTxt(""); me(T2.cancel[l]); botSay({ from: "bot", text: T2.menu[l] }, 250); };
   return (
     <>
       <motion.button className="chatfab" aria-label="Open Sehat Buddy chat" onClick={() => setOpen(true)} initial={{ scale: 0 }} animate={{ scale: open ? 0 : 1 }} whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} transition={{ type: "spring", stiffness: 300, damping: 18 }}>
@@ -116,7 +213,7 @@ export default function ChatWidget() {
           <motion.div className="chatwin" role="dialog" aria-label="Sehat Buddy" initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 40, scale: 0.96 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}>
             <div className="chathd">
               <div className="chatav"><Bot size={20} /></div>
-              <div style={{ flex: 1, minWidth: 0, lineHeight: 1.1 }}><b>{T.title[l]}</b><div className="xs" style={{ opacity: 0.75, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{lang === "en" ? "Health report helper" : "Health report helper"}</div></div>
+              <div style={{ flex: 1, minWidth: 0, lineHeight: 1.1 }}><b>{T.title[l]}</b><div className="xs" style={{ opacity: 0.75, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{known ? profile.name : "Health helper"}</div></div>
               <button className="chatlang" onClick={() => setLang(l === "en" ? "ur" : "en")} aria-label="Change language">{l === "en" ? "Roman Urdu" : "English"}</button>
               <button className="chatx" onClick={restart} aria-label={T.restart[l]} title={T.restart[l]}><RotateCcw size={16} /></button>
               <button className="chatx" onClick={() => setOpen(false)} aria-label="Close chat"><X size={18} /></button>
@@ -126,10 +223,24 @@ export default function ChatWidget() {
               {typing && <div className="msg bot typing"><i /><i /><i /></div>}
               <div ref={end} />
             </div>
-            {step?.kind === "choice" && !typing && i < STEPS.length && <div className="chatq">{step.choices!.map((c) => <button key={String(c.value)} className="chip" onClick={() => advance(c.value, c.label[l])}>{c.label[l]}</button>)}</div>}
-            {step?.kind === "optnum" && !typing && i < STEPS.length && <div className="chatq"><button className="chip" onClick={() => advance(null, T.skip[l])}>{T.skip[l]}</button></div>}
+            {!typing && (flow ? (
+              <div className="chatq">
+                {step?.kind === "choice" && step.choices!.map((c) => <button key={String(c.value)} className="chip" onClick={() => advance(c.value, c.label[l])}>{c.label[l]}</button>)}
+                {step?.kind === "optnum" && <button className="chip" onClick={() => advance(null, T.skip[l])}>{T.skip[l]}</button>}
+                <button className="chip ghost" onClick={cancel}>✕ {T2.cancel[l]}</button>
+              </div>
+            ) : tips ? (
+              <div className="chatq scroll">
+                <button className="chip on" onClick={() => setTips(false)}>← {T2.menuBtn[l]}</button>
+                {TIPS.map((x) => <button key={x.q} className="chip" onClick={() => ask(x[l])}>{x[l]}</button>)}
+              </div>
+            ) : (
+              <div className="chatq scroll">
+                {MENU.map((m) => <button key={m.id} className="chip" onClick={() => menuPick(m.id, m[l])}>{m.icon} {m[l]}</button>)}
+              </div>
+            ))}
             <form className="chatin" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-              <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={T.ph[l]} aria-label="Message" disabled={step?.kind === "choice" && i < STEPS.length} />
+              <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={T.ph[l]} aria-label="Message" disabled={step?.kind === "choice"} />
               <button type="submit" aria-label={T.send[l]} disabled={!txt.trim() || typing}><Send size={18} /></button>
             </form>
           </motion.div>
@@ -155,7 +266,7 @@ function ReportCard({ a, b, meta, hr, c, wl, lang }: { a: A; b: number; meta: (t
       <p className="xs" style={{ margin: "8px 0 4px" }}>{meta.msg}</p>
       <p className="xs muted">{l === "en" ? `South Asian cut-offs (${c1} / ${c2}). Estimates only, not medical advice.` : `South Asian cut-offs (${c1} / ${c2}). Sirf andaza, medical mashwara nahi.`}</p>
       <div className="acts"><button className="btn sm or" onClick={pdf} disabled={busy}><FileDown size={15} /> PDF</button></div>
-      <ShareBar data={share} shareLabel={l === "en" ? "Share" : "Share"} saveLabel={l === "en" ? "Image" : "Image"} extra={<><button className="btn sm ghost" onClick={() => { apply(); toast(T.saved[l]); }}><Download size={15} /> {T.apply[l]}</button></>} />
+      <ShareBar data={share} shareLabel={l === "en" ? "Share" : "Share"} saveLabel={l === "en" ? "Image" : "Image"} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { PageHead, Seg } from "../components/ui";
 
 type Cat = "all" | "body" | "food" | "move" | "mind";
 const T: { to: string; em: string; t: string; d: string; c: string; cat: Exclude<Cat, "all">; feat?: boolean }[] = [
+  { to: "/consult", em: "🩺", t: "Consultation", d: "Send your results to a health guide", c: "#FFD3A8", cat: "body", feat: true },
   { to: "/report", em: "📄", t: "Health report", d: "Wellness score, radar and a PDF to download", c: "#C8F169", cat: "body", feat: true },
   { to: "/body", em: "📏", t: "Body check", d: "Waist, body fat, hip ratio", c: "#F8C9A0", cat: "body" },
   { to: "/composition", em: "🧬", t: "Body composition", d: "Lean mass, fat mass, roundness", c: "#F8C9A0", cat: "body" },
@@ -36,7 +37,7 @@ export default function Tools() {
   const tip = TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
   return (
     <>
-      <PageHead eyebrow="All tools" title="Your health" em="toolkit" sub="21 free tools. Your data stays on your phone. Results are estimates, not medical advice." />
+      <PageHead eyebrow="All tools" title="Your health" em="toolkit" sub="22 free tools. Your data stays on your phone. Results are estimates, not medical advice." />
       <motion.div className="tipcard" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><span>💡</span><div><b>Tip of the day</b><p>{tip}</p></div></motion.div>
       <div className="selchip" style={{ margin: "14px 0 4px" }}>
         <Seg value={cat} onChange={setCat} options={[{ value: "all", label: "All" }, { value: "body", label: "Body" }, { value: "food", label: "Food" }, { value: "move", label: "Move" }, { value: "mind", label: "Mind" }]} />

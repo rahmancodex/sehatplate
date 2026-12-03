@@ -13,7 +13,8 @@ export default function Burn() {
   const [tab, setTab] = useState<"food" | "act">("food");
   const [act, setAct] = useState<(typeof ACTIVITIES)[number]["id"]>("walk");
   const [mins, setMins] = useState(30);
-  const [food, setFood] = useState("biryani");
+  const [food, setFood] = useState("chicken-biryani");
+  const [q, setQ] = useState("");
   const sorted = useMemo(() => [...FOODS].sort((a, b) => a.name.localeCompare(b.name)), []);
   const f = FOODS.find((x) => x.id === food) ?? sorted[0];
   const a = ACTIVITIES.find((x) => x.id === act)!;
@@ -25,7 +26,8 @@ export default function Burn() {
         <>
           <Card i={1} style={{ marginTop: 18 }}>
             <label className="f">Pick a food</label>
-            <select className="in" value={f.id} onChange={(e) => setFood(e.target.value)}>{sorted.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.kcal} kcal</option>)}</select>
+            <input className="in" type="search" placeholder="Search: biryani, samosa, chai…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="fchips">{(q.trim() ? sorted.filter((x) => x.name.toLowerCase().includes(q.trim().toLowerCase())) : sorted.filter((x) => ["chicken-biryani", "samosa-aloo", "gol-gappay", "halwa-puri-2-puri-halwa", "pepsi-regular", "jalebi", "chicken-karahi", "french-fries"].includes(x.id))).slice(0, 10).map((x) => <button key={x.id} className={"chip" + (x.id === f.id ? " on" : "")} onClick={() => setFood(x.id)}>{x.name}</button>)}</div>
             <div className="resbig" style={{ marginTop: 14 }}><AnimatedNumber value={f.kcal} /><small>kcal · {f.serving}</small></div>
           </Card>
           <div className="grid g2" style={{ marginTop: 18 }}>

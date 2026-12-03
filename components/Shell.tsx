@@ -38,7 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div></header>
       <main className="wrap">{ready ? children : <div className="loading">Loading…</div>}</main>
       <footer className="foot wrap">
-        <span className="credit"><span className="lovebeat">❤</span> Designed &amp; built by <b>Muhammad Abdul Rahman</b></span>
+        <span className="credit"><span className="lovebeat">❤</span> Designed &amp; built by <b>Rahman</b></span>
       </footer>
       <nav className="tabbar">
         {NAV.map((n) => {

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Btn, Card, Evidence, Note, PageHead, Seg, party } from "../components/ui";
+import { Btn, Card, Evidence, Note, PageHead, ScaleRow, Seg, party } from "../components/ui";
 import { ShareBar, type ShareData } from "../components/share";
 
 const PHASES = [["Breathe in", 1.0], ["Hold", 1.0], ["Breathe out", 0.55], ["Hold", 0.55]] as const;
@@ -39,7 +39,7 @@ function CheckIn() {
       <h3>WHO-5 wellbeing check</h3><p className="small muted" style={{ marginBottom: 12 }}>Over the last two weeks…</p>
       {WHO5.map((q, qi) => (
         <div key={q} className="field"><label className="f" style={{ textTransform: "none", letterSpacing: 0, fontSize: 14, color: "var(--ink)" }}>{qi + 1}. {q}</label>
-          <select className="in" value={a[qi] ?? ""} onChange={(e) => setA(a.map((x, i) => (i === qi ? parseInt(e.target.value) : x)))}><option value="" disabled>Choose…</option>{OPTS.map((o, v) => <option key={o} value={v}>{o}</option>)}</select></div>
+          <ScaleRow value={a[qi]} onChange={(v) => setA(a.map((x, i) => (i === qi ? v : x)))} labels={OPTS} /></div>
       ))}
       {done && <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: "center" }}><div className="bigscore" style={{ fontSize: 80 }}>{score}</div><div className="catpill" style={{ background: c }}>{label}</div><p style={{ margin: "10px 0", fontWeight: 600 }}>{tip}</p><ShareBar data={share} /></motion.div>}
     </Card>

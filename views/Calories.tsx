@@ -1,13 +1,13 @@
 "use client";
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AnimatedNumber, Btn, Card, Donut, Evidence, Kpi, Legend, Note, PageHead, Seg, toast } from "../components/ui";
+import { ChoiceCards, AnimatedNumber, Btn, Card, Donut, Evidence, Kpi, Legend, Note, PageHead, Seg, toast } from "../components/ui";
 import { AgeDial, HeightDial, SexSeg, WeightDial } from "../components/ProfileDials";
 import { ShareBar, type ShareData } from "../components/share";
 import { calorieTarget } from "../lib/calc";
 import { useStore } from "../store/useStore";
 
-const ACT: [number, string][] = [[1.2, "Desk / mostly sitting"], [1.375, "Light: walks, light exercise 1-3 days"], [1.55, "Moderate: exercise 3-5 days"], [1.725, "Very active: hard exercise 6-7 days"]];
-const GOALS: [number, string][] = [[-0.5, "Lose 0.5"], [-0.25, "Lose 0.25"], [0, "Maintain"], [0.25, "Gain 0.25"], [0.5, "Gain 0.5"]];
+const ACT = [{ value: 1.2, icon: "🪑", title: "Mostly sitting", desc: "Desk or study, little exercise" }, { value: 1.375, icon: "🚶", title: "Lightly active", desc: "Walks or exercise 1-3 days a week" }, { value: 1.55, icon: "🏃", title: "Moderately active", desc: "Exercise 3-5 days a week" }, { value: 1.725, icon: "🏋️", title: "Very active", desc: "Hard training 6-7 days a week" }];
+const GOALS = [{ value: -0.5, icon: "📉", title: "Lose faster", desc: "0.5 kg a week" }, { value: -0.25, icon: "🌱", title: "Lose slowly", desc: "0.25 kg a week" }, { value: 0, icon: "⚖️", title: "Stay the same", desc: "Keep my weight" }, { value: 0.25, icon: "📈", title: "Gain slowly", desc: "0.25 kg a week" }, { value: 0.5, icon: "💪", title: "Gain faster", desc: "0.5 kg a week" }];
 
 export default function Calories() {
   const { profile: p, setProfile, setGoal, goal } = useStore();
@@ -25,10 +25,10 @@ export default function Calories() {
       <div className="grid g2">
         <Card>
           <SexSeg /><AgeDial /><HeightDial /><WeightDial />
-          <div className="field"><label className="f">Activity</label>
-            <select className="in" value={p.activity} onChange={(e) => setProfile({ activity: parseFloat(e.target.value) })}>{ACT.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
-          <div className="field"><label className="f">Goal (kg per week)</label>
-            <div style={{ overflowX: "auto" }}><Seg value={p.goalKgPerWeek} onChange={(v) => setProfile({ goalKgPerWeek: v })} options={GOALS.map(([value, label]) => ({ value, label }))} /></div></div>
+          <div className="field"><label className="f">How active are you?</label>
+            <ChoiceCards value={p.activity} onChange={(v) => setProfile({ activity: v })} options={ACT} /></div>
+          <div className="field"><label className="f">Your goal</label>
+            <ChoiceCards value={p.goalKgPerWeek} onChange={(v) => setProfile({ goalKgPerWeek: v })} options={GOALS} /></div>
         </Card>
         <Card i={1}>
           <Donut size={190} parts={[{ v: r.protein * 4, c: "#FF7A59" }, { v: r.carbs * 4, c: "#FFC83D" }, { v: r.fat * 9, c: "#3CCBDD" }]} mid={<AnimatedNumber value={r.target} />} sub="kcal / day" />

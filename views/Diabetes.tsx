@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Card, Evidence, Note, PageHead, ScaleBar, Seg, AnimatedNumber } from "../components/ui";
+import { ChoiceCards, Card, Evidence, Note, PageHead, ScaleBar, Seg, AnimatedNumber } from "../components/ui";
 import { AgeDial, SexSeg, useDefaults } from "../components/ProfileDials";
 import { ShareBar, type ShareData } from "../components/share";
 import { idrs } from "../lib/calc";
@@ -25,8 +25,7 @@ export default function Diabetes() {
           <div className="field"><label className="f">Waist (cm)</label>
             <input className="in" inputMode="numeric" value={waist} onChange={(e) => { const v = parseInt(e.target.value || "0"); if (v >= 40 && v <= 200) setProfile({ waistCm: v }); }} /></div>
           <div className="field"><label className="f">Daily activity</label>
-            <select className="in" value={act} onChange={(e) => setAct(parseInt(e.target.value) as 0 | 10 | 20 | 30)}>
-              <option value={0}>Vigorous exercise or hard physical work</option><option value={10}>Moderate (regular walking, light work)</option><option value={20}>Mild (little exercise)</option><option value={30}>Sitting most of the day</option></select></div>
+            <ChoiceCards value={act} onChange={setAct} options={[{ value: 0, icon: "🏋️", title: "Very active", desc: "Hard exercise or physical work" }, { value: 10, icon: "🚶", title: "Moderate", desc: "Regular walking, light work" }, { value: 20, icon: "🧘", title: "Mild", desc: "Little exercise" }, { value: 30, icon: "🪑", title: "Sitting", desc: "Mostly sitting all day" }]} /></div>
           <div className="field"><label className="f">Family history of diabetes</label>
             <Seg full value={fam} onChange={setFam} options={[{ value: 0, label: "None" }, { value: 10, label: "One parent" }, { value: 20, label: "Both" }]} /></div>
         </Card>
