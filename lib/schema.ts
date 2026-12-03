@@ -63,7 +63,7 @@ export type StoreData = z.infer<typeof StoreSchema>;
 
 export const DEFAULTS: StoreData = {
   version: 2,
-  profile: { heightCm: 170, weightKg: 70, sex: "m", activity: 1.375, cutoff: "asia", weightUnit: "kg", heightUnit: "cm", goalKgPerWeek: 0 },
+  profile: { age: 20, heightCm: 170, weightKg: 70, sex: "m", activity: 1.375, cutoff: "asia", weightUnit: "kg", heightUnit: "cm", goalKgPerWeek: 0 },
   goal: { kcal: 2000, carbs: 250, protein: 90, fat: 56, water: 8 },
   days: {}, weightLog: [],
 };

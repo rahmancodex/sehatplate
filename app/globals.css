@@ -344,9 +344,9 @@ a.chip:active{background:var(--lime)}
 .chatreport .acts{margin-top:8px}
 .msg.bot:has(.chatreport){max-width:96%}
 @media(min-width:900px){.chatfab{bottom:24px;right:24px}.chatwin{right:24px;bottom:24px;left:auto;width:400px}}
-.credit{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px;margin-bottom:8px;font-weight:600}
+.credit{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px;margin-bottom:8px;font-weight:600}
 .credit b{color:var(--lime)}
-.credit .heart{color:var(--coral);display:inline-block;animation:beat 1.4s ease-in-out infinite}
+.credit .lovebeat{color:var(--coral);display:inline-block;animation:beat 1.4s ease-in-out infinite}
 .tipcard{display:flex;gap:12px;align-items:center;background:var(--sun);border:var(--bd);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
 .tipcard>span{font-size:28px;animation:bob 2.4s ease-in-out infinite}
 .tipcard b{font:800 13px Inter;letter-spacing:.08em;text-transform:uppercase}

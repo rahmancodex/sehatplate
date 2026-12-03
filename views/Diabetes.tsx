@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Card, Evidence, Note, PageHead, ScaleBar, Seg, AnimatedNumber } from "../components/ui";
-import { AgeDial, SexSeg } from "../components/ProfileDials";
+import { AgeDial, SexSeg, useDefaults } from "../components/ProfileDials";
 import { ShareBar, type ShareData } from "../components/share";
 import { idrs } from "../lib/calc";
 import { useStore } from "../store/useStore";
@@ -10,9 +10,10 @@ const LV = { low: ["#7BE495", "Low risk", "Keep your waist in range, stay active
 
 export default function Diabetes() {
   const { profile: p, setProfile } = useStore();
+  useDefaults({ waistCm: 85, age: 20 });
   const [act, setAct] = useState<0 | 10 | 20 | 30>(20);
   const [fam, setFam] = useState<0 | 10 | 20>(0);
-  const age = p.age ?? 25, waist = p.waistCm ?? 85;
+  const age = p.age ?? 20, waist = p.waistCm ?? 85;
   const r = idrs(p.sex, age, waist, act, fam), [c, name, tip] = LV[r.level];
   const share: ShareData = { kicker: "Diabetes risk score", big: String(r.score), unit: "/ 100", pill: name, pillColor: c, line: tip, stats: [["Age", String(age)], ["Waist", `${waist} cm`]], text: `My diabetes risk score is ${r.score}/100 (${name}). Check yours:`, file: "sehatplate-diabetes.png" };
   return (

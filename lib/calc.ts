@@ -173,3 +173,33 @@ export function idrs(sex: Sex, age: number, waist: number, activity: 0 | 10 | 20
 export const strideCm = (sex: Sex, cm: number) => cm * (sex === "m" ? 0.415 : 0.413);
 export const stepsToKm = (steps: number, stride: number) => (steps * stride) / 100000;
 export const walkKcal = (km: number, kg: number) => km * kg * 0.57;
+
+/* ---------- Body composition ---------- */
+/** Lean body mass (Boer 1984) in kg. */
+export const leanMass = (sex: Sex, kg: number, cm: number) => (sex === "m" ? 0.407 * kg + 0.267 * cm - 19.2 : 0.252 * kg + 0.473 * cm - 48.3);
+/** Body surface area (Mosteller) in m². */
+export const bsa = (kg: number, cm: number) => Math.sqrt((kg * cm) / 3600);
+/** Body Roundness Index (Thomas 2013). */
+export function bri(waist: number, height: number) {
+  const e = Math.sqrt(1 - (waist / (2 * Math.PI) / (0.5 * height)) ** 2);
+  return Number.isFinite(e) ? 364.2 - 365.5 * e : NaN;
+}
+export const ffmi = (leanKg: number, cm: number) => leanKg / (cm / 100) ** 2;
+
+/* ---------- Goal date ---------- */
+export function goalDate(currentKg: number, goalKg: number, kgPerWeek: number, from = new Date()) {
+  if (kgPerWeek === 0 || (goalKg - currentKg) * kgPerWeek <= 0) return null;
+  const weeks = Math.ceil(Math.abs(goalKg - currentKg) / Math.abs(kgPerWeek));
+  const d = new Date(from.getTime() + weeks * 7 * 86400000);
+  return { weeks, date: d };
+}
+
+/* ---------- Strength & running ---------- */
+export const oneRepMax = (w: number, reps: number) => (reps <= 1 ? w : w * (1 + reps / 30)); // Epley
+export const repPercent = (reps: number) => Math.max(0.5, 1 / (1 + reps / 30));
+export const paceMinPerKm = (km: number, minutes: number) => minutes / km;
+export const fmtPace = (p: number) => { const m = Math.floor(p), s = Math.round((p - m) * 60); return `${m}:${String(s === 60 ? 0 : s).padStart(2, "0")}`; };
+export const racePredict = (km: number, minutes: number, target: number) => minutes * (target / km) ** 1.06; // Riegel
+
+/* ---------- Salt ---------- */
+export const SALT_LIMIT_G = 5;

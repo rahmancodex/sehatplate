@@ -1,5 +1,7 @@
 "use client";
+import { useEffect } from "react";
 import { Dial, Seg } from "./ui";
+import type { Profile } from "../lib/schema";
 import { useStore } from "../store/useStore";
 
 const LB = 2.20462;
@@ -54,4 +56,14 @@ export function SexSeg() {
 export function AgeDial({ min = 10, max = 90 }: { min?: number; max?: number }) {
   const { profile, setProfile } = useStore();
   return <Dial label="Age" unit="years" min={min} max={max} value={profile.age ?? 20} onChange={(v) => setProfile({ age: Math.round(v) })} />;
+}
+
+/** Saves the values a page shows by default, so reports and other tools use the same numbers. */
+export function useDefaults(d: Partial<Profile>) {
+  const { profile, setProfile } = useStore();
+  useEffect(() => {
+    const missing: Partial<Profile> = {};
+    for (const k of Object.keys(d) as (keyof Profile)[]) if (profile[k] === undefined) (missing as Record<string, unknown>)[k] = d[k];
+    if (Object.keys(missing).length) setProfile(missing);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }

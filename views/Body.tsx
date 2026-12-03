@@ -1,6 +1,6 @@
 "use client";
 import { Card, Dial, Evidence, Note, PageHead, ScaleBar, Seg, AnimatedNumber } from "../components/ui";
-import { SexSeg } from "../components/ProfileDials";
+import { SexSeg, useDefaults } from "../components/ProfileDials";
 import { ShareBar, type ShareData } from "../components/share";
 import { BF_RANGES, bfCategory, navyBodyFat, whr, whrRisk, whtr, whtrCategory } from "../lib/calc";
 import { useStore } from "../store/useStore";
@@ -10,6 +10,7 @@ const TONE = { ok: ["#7BE495", "Healthy"], raised: ["#FFC83D", "Raised"], high: 
 
 export default function Body() {
   const { profile: p, setProfile } = useStore();
+  useDefaults({ waistCm: 85, neckCm: 38, hipCm: 95 });
   const [tab, setTab] = useState<"whtr" | "fat" | "whr">("whtr");
   const waist = p.waistCm ?? 85, neck = p.neckCm ?? 38, hip = p.hipCm ?? 95;
   const wh = whtr(waist, p.heightCm), wc = whtrCategory(wh);

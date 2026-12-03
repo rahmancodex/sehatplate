@@ -1,13 +1,14 @@
 "use client";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { AgeDial } from "../components/ProfileDials";
+import { AgeDial, useDefaults } from "../components/ProfileDials";
 import { Btn, Card, Dial, Evidence, PageHead, toast } from "../components/ui";
 import { hrZones, maxHr } from "../lib/calc";
 import { useStore } from "../store/useStore";
 
 export default function Heart() {
   const { profile: p, setProfile } = useStore();
+  useDefaults({ age: 20, restingHr: 70 });
   const age = p.age ?? 20, rest = p.restingHr ?? 70;
   const zones = hrZones(age, rest);
   const [sel, setSel] = useState<number | null>(null);

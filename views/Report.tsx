@@ -3,6 +3,7 @@ import { useState } from "react";
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from "recharts";
 import { Download, FileDown } from "lucide-react";
 import { AnimatedNumber, Btn, Card, Dial, Evidence, Note, PageHead, Seg, party, toast } from "../components/ui";
+import { useDefaults } from "../components/ProfileDials";
 import { ShareBar, type ShareData } from "../components/share";
 import { bmi as calcBmi, healthScore, whtr } from "../lib/calc";
 import { buildReport } from "../lib/report";
@@ -12,10 +13,11 @@ import { addDays, todayIso, useStore } from "../store/useStore";
 export default function Report() {
   const s = useStore();
   const { profile: p, setProfile, days, goal } = s;
+  useDefaults({ activityMinWeek: 90, sleepHours: 7, sugaryDrinksPerDay: 1, fruitVegPerDay: 3 });
   const [busy, setBusy] = useState(false);
   const last7 = Array.from({ length: 7 }, (_, i) => days[addDays(todayIso(), -i)]).filter(Boolean);
   const waterAvgPct = last7.length ? (last7.reduce((a, d) => a + (d?.water ?? 0), 0) / last7.length / goal.water) * 100 : undefined;
-  const sc = healthScore({ bmi: calcBmi(p.weightKg, p.heightCm), cutoff: p.cutoff, whtr: p.waistCm ? whtr(p.waistCm, p.heightCm) : undefined, activityMinWeek: p.activityMinWeek, sleepHours: p.sleepHours, sugaryDrinksPerDay: p.sugaryDrinksPerDay, fruitVegPerDay: p.fruitVegPerDay, waterAvgPct });
+  const sc = healthScore({ bmi: calcBmi(p.weightKg, p.heightCm), cutoff: p.cutoff, whtr: p.waistCm ? whtr(p.waistCm, p.heightCm) : undefined, activityMinWeek: p.activityMinWeek ?? 90, sleepHours: p.sleepHours ?? 7, sugaryDrinksPerDay: p.sugaryDrinksPerDay ?? 1, fruitVegPerDay: p.fruitVegPerDay ?? 3, waterAvgPct });
   const data = sc.axes.map((a) => ({ axis: a.label, v: a.score ?? 0 }));
   const label = sc.total >= 80 ? "Excellent" : sc.total >= 60 ? "Good" : sc.total >= 40 ? "Getting there" : "Needs attention";
   const color = sc.total >= 80 ? "#7BE495" : sc.total >= 60 ? "#C8F169" : sc.total >= 40 ? "#FFC83D" : "#FF9F6B";
@@ -48,7 +50,7 @@ export default function Report() {
           <div className="rec-chart tall"><ResponsiveContainer>
             <RadarChart data={data} outerRadius="68%"><PolarGrid stroke="#ffffff55" /><PolarAngleAxis dataKey="axis" tick={{ fill: "#fff", fontSize: 11, fontWeight: 700 }} />
               <Radar dataKey="v" stroke="#C8F169" strokeWidth={3} fill="#C8F169" fillOpacity={0.4} isAnimationActive /></RadarChart></ResponsiveContainer></div>
-          {missing.length > 0 && <p className="hint" style={{ color: "#cfe3d7" }}>Add: {missing.join(", ")} to complete your score.</p>}
+          {missing.length > 0 && <p className="hint" style={{ color: "#cfe3d7" }}>Not counted yet: {missing.join(", ")}. Add your waist on the Body page and log water in the Diary.</p>}
         </Card>
         <Card i={1}>
           <Dial label="Exercise per week" unit="min" min={0} max={420} step={15} value={p.activityMinWeek ?? 90} onChange={(v) => setProfile({ activityMinWeek: Math.round(v) })} alt="Goal: 150 minutes (WHO)" />

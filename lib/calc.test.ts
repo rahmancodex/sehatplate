@@ -61,3 +61,11 @@ describe("v3 additions", () => {
   it("IDRS adds up and classifies", () => { expect(idrs("m", 40, 95, 20, 10)).toEqual({ score: 60, level: "high" }); expect(idrs("f", 25, 70, 0, 0).level).toBe("low"); });
   it("steps to km", () => { expect(stepsToKm(10000, strideCm("m", 170))).toBeCloseTo(7.06, 1); });
 });
+
+import { leanMass, bsa, bri, goalDate, oneRepMax, fmtPace, racePredict } from "./calc";
+describe("v4 additions", () => {
+  it("lean mass and BSA", () => { expect(leanMass("m", 80, 175)).toBeCloseTo(60.1, 0); expect(bsa(70, 175)).toBeCloseTo(1.84, 1); });
+  it("BRI rises with waist", () => { expect(bri(100, 170)).toBeGreaterThan(bri(75, 170)); });
+  it("goal date", () => { expect(goalDate(80, 70, -0.5)?.weeks).toBe(20); expect(goalDate(80, 90, -0.5)).toBeNull(); });
+  it("1RM, pace and 10k prediction", () => { expect(oneRepMax(100, 5)).toBeCloseTo(116.7, 1); expect(fmtPace(5.5)).toBe("5:30"); expect(racePredict(5, 25, 10)).toBeGreaterThan(50); });
+});

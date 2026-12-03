@@ -38,10 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div></header>
       <main className="wrap">{ready ? children : <div className="loading">Loading…</div>}</main>
       <footer className="foot wrap">
-        <span className="credit"><span className="heart">❤</span> Designed &amp; built by <b>Muhammad Abdul Rahman</b></span><br />
-        BS Computer Science · UMT Lahore · Health &amp; Well-being (HWB 101)<br />
-        Free, no sign-up. Everything you enter stays on your phone.<br />
-        <span className="xs">These tools give estimates for general wellbeing, not medical advice. See a doctor or dietitian for personal advice. · v3 Next.js</span>
+        <span className="credit"><span className="lovebeat">❤</span> Designed &amp; built by <b>Muhammad Abdul Rahman</b></span>
       </footer>
       <nav className="tabbar">
         {NAV.map((n) => {
