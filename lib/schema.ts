@@ -30,6 +30,7 @@ export const DaySchema = z.object({
 export type Day = z.infer<typeof DaySchema>;
 
 export const ProfileSchema = z.object({
+  name: z.string().optional(),
   heightCm: z.number().min(100).max(250),
   weightKg: z.number().min(20).max(300),
   age: z.number().min(5).max(110).optional(),

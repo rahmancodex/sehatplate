@@ -31,7 +31,7 @@ export default function Bmi() {
     <>
       <PageHead eyebrow="Free · no sign-up" title="Check your" em="BMI" after=" in 10 seconds" sub="Drag the sliders and watch it move. Made for Pakistan with South Asian cut-offs, plus the standard WHO view." />
       <div className="selchip" style={{ marginBottom: 14 }}>
-        {([["/protein", "💪 Protein"], ["/calories", "🔥 Calories"], ["/mealplan", "🥘 Meal plan"], ["/water", "💧 Water"], ["/body", "📏 Body"], ["/sleep", "😴 Sleep"], ["/diabetes", "🩸 Diabetes"], ["/report", "📄 Report"]] as const).map(([h, t]) => <Link key={h} href={h} className="chip">{t}</Link>)}
+        {([["/protein", "💪 Protein"], ["/calories", "🔥 Calories"], ["/mealplan", "🥘 Meal plan"], ["/water", "💧 Water"], ["/body", "📏 Body"], ["/sleep", "😴 Sleep"], ["/steps", "👟 Steps"], ["/habits", "✅ Habits"], ["/mind", "🧠 Mind"], ["/report", "📄 Report"]] as const).map(([h, t]) => <Link key={h} href={h} className="chip">{t}</Link>)}
       </div>
       <div className="grid bmi-grid">
         <Card className="gauge-card" style={{ order: 0 }}>

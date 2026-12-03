@@ -3,7 +3,7 @@ import { BF_RANGES, CUTOFFS, bfCategory, bmi as calcBmi, bmiCategory, bpCategory
 import { BMI_META, BP_META } from "../data/content";
 import { MEAL_KEYS, addDays, dayTotals, prettyDate, todayIso } from "../store/useStore";
 
-export interface ReportExtras { bp?: { sys: number; dia: number } }
+export interface ReportExtras { bp?: { sys: number; dia: number }; name?: string }
 const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] as [number, number, number];
 
 /** Builds a clean A4 PDF health report from stored data. jsPDF is loaded on demand. */
@@ -26,6 +26,7 @@ export async function buildReport(s: StoreData, ex: ReportExtras = {}) {
   doc.setFont("helvetica", "bold").setFontSize(26).setTextColor(255, 255, 255).text("SehatPlate", M, 21);
   doc.setFontSize(13).setTextColor(200, 241, 105).text("Personal health report", M, 30);
   doc.setFont("helvetica", "normal").setFontSize(9.5).setTextColor(220, 235, 226).text(`Generated ${prettyDate(todayIso(), { day: "numeric", month: "long", year: "numeric" })} · ${location.host}`, M, 38);
+  if (ex.name || p.name) doc.setFont("helvetica", "bold").setFontSize(11).setTextColor(255, 255, 255).text(`Prepared for ${ex.name || p.name}`, W - M, 41, { align: "right" });
   y = 56;
 
   /* BMI */

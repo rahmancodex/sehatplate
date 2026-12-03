@@ -7,6 +7,7 @@ import { Calculator, Dumbbell, Flame, LayoutGrid, NotebookPen } from "lucide-rea
 import { Logo } from "./graphics";
 import { Toaster } from "./ui";
 import { useStore } from "../store/useStore";
+import ChatWidget from "./ChatWidget";
 
 const NAV = [
   { to: "/", label: "BMI", icon: Calculator },
@@ -37,7 +38,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div></header>
       <main className="wrap">{ready ? children : <div className="loading">Loading…</div>}</main>
       <footer className="foot wrap">
-        Built by <b>Muhammad Abdul Rahman</b> · BS Computer Science, UMT Lahore<br />
+        <span className="credit"><span className="heart">❤</span> Designed &amp; built by <b>Muhammad Abdul Rahman</b></span><br />
+        BS Computer Science · UMT Lahore · Health &amp; Well-being (HWB 101)<br />
         Free, no sign-up. Everything you enter stays on your phone.<br />
         <span className="xs">These tools give estimates for general wellbeing, not medical advice. See a doctor or dietitian for personal advice. · v3 Next.js</span>
       </footer>
@@ -52,6 +54,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
+      {ready && <ChatWidget />}
       <Toaster />
     </>
   );

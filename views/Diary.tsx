@@ -9,6 +9,7 @@ import type { Food, MealKey } from "../lib/schema";
 import { csvForDays } from "../lib/csv";
 import { MEAL_KEYS, addDays, dayTotals, prettyDate, todayIso, useStore } from "../store/useStore";
 import Link from "next/link";
+import { ShareBar, type ShareData } from "../components/share";
 
 const MEALS: Record<MealKey, { t: string; e: string; c: string }> = {
   breakfast: { t: "Breakfast", e: "🍳", c: "#FFE08A" }, lunch: { t: "Lunch", e: "🍛", c: "#C8F169" },
@@ -59,6 +60,7 @@ export default function Diary() {
   const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(date, i - 6); return { d, name: prettyDate(d, { weekday: "short" }), kcal: Math.round(dayTotals(days[d]).kcal) }; });
   const pie = [{ n: "Protein", v: t.protein * 4, c: "#FF7A59" }, { n: "Carbs", v: t.carbs * 4, c: "#FFC83D" }, { n: "Fat", v: t.fat * 9, c: "#3CCBDD" }];
   const insight = !t.kcal ? "Add what you ate to see tips." : t.protein < goal.protein * 0.6 ? `You're at ${Math.round(t.protein)} g protein of ${goal.protein} g. Add eggs, daal or dahi.` : left < 0 ? `You're ${Math.abs(Math.round(left))} kcal over your goal. A walk after dinner helps.` : `${Math.round(left)} kcal left today. You're on track 👏`;
+  const dayShare: ShareData = { kicker: date === todayIso() ? "My day on a plate" : prettyDate(date), big: String(Math.round(t.kcal)), unit: "kcal", pill: left < 0 ? "Over goal" : "On track", pillColor: left < 0 ? "#FF7A7A" : "#C8F169", line: insight, stats: [["Protein", `${Math.round(t.protein)} g`], ["Carbs", `${Math.round(t.carbs)} g`], ["Fat", `${Math.round(t.fat)} g`], ["Water", `${day?.water ?? 0} glasses`]], text: `My food diary today: ${Math.round(t.kcal)} kcal, ${Math.round(t.protein)} g protein. Log yours on SehatPlate:`, file: "sehatplate-my-day.png", theme: "sun", emoji: "🍽️" };
   const act = (k: MealKey, i: number) => {
     const m = day?.meals[k], sub = m?.items.reduce((a, x) => a + x.kcal, 0) ?? 0, c = MEALS[k];
     return (
@@ -105,6 +107,7 @@ export default function Diary() {
       {t.kcal > 0 && <Card i={2} style={{ marginTop: 18 }}><h3>Where today's calories came from</h3><div className="rec-chart" style={{ height: 170 }}><ResponsiveContainer><PieChart><Pie data={pie} dataKey="v" nameKey="n" innerRadius={42} outerRadius={70} paddingAngle={3} stroke="#11271c" strokeWidth={2.5}>{pie.map((p) => <Cell key={p.n} fill={p.c} />)}</Pie><Tooltip formatter={(v) => `${Math.round(Number(v))} kcal`} contentStyle={{ border: "2.5px solid #11271c", borderRadius: 12, fontWeight: 700 }} /></PieChart></ResponsiveContainer></div></Card>}
       <div className="grid" style={{ marginTop: 18 }}>{MEAL_KEYS.map((k, i) => act(k, i))}</div>
       <div className="acts" style={{ marginTop: 18 }}>
+        <ShareBar data={dayShare} shareLabel="Share my day" saveLabel="Save day card" />
         <Link href="/report" className="btn li sm"><FileDown size={16} /> PDF report</Link>
         <Btn size="sm" variant="ghost" onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csvForDays(days)], { type: "text/csv" })); a.download = "sehatplate-diary.csv"; a.click(); }}><Download size={16} /> Export CSV</Btn>
         <Btn size="sm" variant="ghost" onClick={() => { if (confirm("Clear all food logged for this day?")) clearDay(date); }}>Clear day</Btn>

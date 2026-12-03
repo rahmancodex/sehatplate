@@ -19,6 +19,8 @@ export default function Water() {
   useEffect(() => { if (have >= glasses && !done.current) { party(80); toast("Goal reached! Well done 💧"); } done.current = have >= glasses; }, [have, glasses]);
   const plan: [string, string, number][] = [["At iftar", "🌇", Math.round(glasses * 0.2)], ["After Maghrib & Taraweeh", "🌙", Math.round(glasses * 0.45)], ["Before sehri", "🌅", glasses - Math.round(glasses * 0.2) - Math.round(glasses * 0.45)]];
   const share: ShareData = { kicker: "My daily water", big: L.toFixed(1), unit: "litres", pill: `${glasses} glasses`, pillColor: "#BDEBF2", line: roza ? "Spread across iftar, night and sehri." : "Sip through the day, not all at once.", stats: [["Today", `${have} / ${glasses}`], ["Weight", `${profile.weightKg} kg`]], text: `I should drink ${L.toFixed(1)} L of water a day. Check yours on SehatPlate:`, file: "sehatplate-water.png" };
+  const left = Math.max(0, glasses - have);
+  const remind: ShareData = { kicker: "Friendly reminder", big: "Drink", unit: "water", pill: left ? `${left} glass${left > 1 ? "es" : ""} to go` : "Goal done!", pillColor: "#3CCBDD", line: left ? "Pause, put the phone down and have a glass of water right now. Your body will thank you." : "Hydration goal reached today. Keep it up!", stats: [["Today", `${have} / ${glasses}`], ["Daily need", `${L.toFixed(1)} L`]], text: "Time to drink water! 💧 Check your daily need on SehatPlate:", file: "sehatplate-drink-water.png", theme: "blue", emoji: "💧" };
   const y = 232 - pct * 200;
   return (
     <>
@@ -51,6 +53,7 @@ export default function Water() {
           <p className="hint">Tap the bottle to add a glass (250 ml)</p>
           <div className="gl">{Array.from({ length: Math.max(glasses, 6) }, (_, i) => <button key={i} className={i < have ? "f" : ""} aria-label={`Glass ${i + 1}`} onClick={() => setWater(today, i + 1 === have ? i : i + 1)}>{i < have ? "💧" : ""}</button>)}</div>
           <div className="acts" style={{ justifyContent: "center" }}><Btn size="sm" variant="ghost" onClick={() => setWater(today, Math.max(0, have - 1))}>− Undo</Btn><Btn size="sm" variant="ghost" onClick={() => setWater(today, 0)}>Reset</Btn></div>
+          <div style={{ display: "flex", justifyContent: "center" }}><ShareBar data={remind} shareLabel="Share reminder" saveLabel="Save card" /></div>
         </Card>
       </div>
       {roza && <Card i={2} style={{ marginTop: 18 }}><h3>🌙 Roza plan</h3>{plan.map(([t, e, n]) => <div className="tipli" key={t}><i style={{ background: "#BDEBF2" }}>{e}</i><span><b>{n} glasses</b> · {t}</span></div>)}<Note style={{ marginTop: 10 }}>Sip slowly, not all at once. Go easy on salty and fried food at sehri so you stay hydrated through the day.</Note></Card>}

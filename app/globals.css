@@ -314,3 +314,40 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .brand span{display:inline}
 a.chip{text-decoration:none;color:var(--ink)}
 a.chip:active{background:var(--lime)}
+
+/* chat widget */
+.chatfab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;border:var(--bd);background:var(--coral);color:var(--ink);display:grid;place-items:center;box-shadow:0 5px 0 var(--ink);padding:0}
+.chatdot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--lime);border:2px solid var(--ink);animation:ping 2s infinite}
+@keyframes ping{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.chatwin{position:fixed;z-index:95;right:10px;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:min(82vh,640px);max-width:420px;margin-left:auto;background:var(--paper);border:var(--bd);border-radius:24px;box-shadow:0 10px 0 rgba(17,39,28,.25);display:flex;flex-direction:column;overflow:hidden}
+.chathd{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;background:var(--forest);color:#fff}
+.chathd b{font:800 17px "Bricolage Grotesque"}
+.chatav{width:36px;height:36px;border-radius:12px;background:var(--lime);color:var(--ink);display:grid;place-items:center;border:2px solid var(--ink)}
+.chatlang{border:2px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:99px;padding:4px 10px;font:800 11px Inter}
+.chatx{border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;padding:0}
+.chatbody{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;background:var(--cream)}
+.msg{max-width:88%;padding:9px 13px;border-radius:18px;font-size:14px;font-weight:600;line-height:1.4;border:2px solid var(--ink);overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--lime);border-bottom-right-radius:4px}
+.msg.typing{display:flex;gap:4px;padding:12px 14px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:bob 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.chatq{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px 0;background:var(--cream)}
+.chatin{display:flex;gap:8px;padding:10px 12px 12px;background:var(--cream);border-top:2px dashed var(--line)}
+.chatin input{flex:1;min-width:0;border:var(--bd);border-radius:14px;padding:10px 12px;font-size:16px;font-weight:600;outline:none;background:#fff}
+.chatin button{border:var(--bd);background:var(--ink);color:var(--lime);width:46px;border-radius:14px;display:grid;place-items:center;padding:0}
+.chatin button:disabled{opacity:.4}
+.chatreport{display:block;width:260px;max-width:100%}
+.chatreport .rr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:2px dashed var(--line);font-size:13px}
+.chatreport .rr:first-of-type{margin-top:6px}
+.chatreport .acts{margin-top:8px}
+.msg.bot:has(.chatreport){max-width:96%}
+@media(min-width:900px){.chatfab{bottom:24px;right:24px}.chatwin{right:24px;bottom:24px;left:auto;width:400px}}
+.credit{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px;margin-bottom:8px;font-weight:600}
+.credit b{color:var(--lime)}
+.credit .heart{color:var(--coral);display:inline-block;animation:beat 1.4s ease-in-out infinite}
+.tipcard{display:flex;gap:12px;align-items:center;background:var(--sun);border:var(--bd);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.tipcard>span{font-size:28px;animation:bob 2.4s ease-in-out infinite}
+.tipcard b{font:800 13px Inter;letter-spacing:.08em;text-transform:uppercase}
+.tipcard p{font-weight:600;font-size:14px;margin-top:2px}
