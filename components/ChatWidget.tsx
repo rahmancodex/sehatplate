@@ -64,7 +64,7 @@ const TIPS: { en: string; ur: string; q: string }[] = [
 
 const T = {
   hi: { en: "Hi! I'm Sehat Buddy 👋 I'll ask a few quick questions and make your health report. You can download it as a PDF or picture.", ur: "Assalam o Alaikum! Main Sehat Buddy hoon 👋 Chand sawal poochhunga aur aap ki health report banaunga. PDF ya picture mein download kar sakte hain." },
-  skip: { en: "Skip", ur: "Skip" }, ph: { en: "Type here…", ur: "Yahan likhein…" }, send: { en: "Send", ur: "Bhejein" },
+  skip: { en: "Skip", ur: "Skip" }, ph: { en: "Ask any health question…", ur: "Sehat ka koi bhi sawal…" }, send: { en: "Send", ur: "Bhejein" },
   done: { en: "All done! Here is your report 👇", ur: "Ho gaya! Ye hai aap ki report 👇" },
   ask: { en: "You can now ask me things like “how much protein?”, “weight loss tips” or “how much water?”", ur: "Ab aap pooch sakte hain jaise “protein kitna?”, “wazan kam kaise?” ya “paani kitna?”" },
   title: { en: "Sehat Buddy", ur: "Sehat Buddy" }, restart: { en: "Start again", ur: "Dobara shuru" },
@@ -169,9 +169,19 @@ export default function ChatWidget() {
     await botSay({ from: "bot", text: T2.more[l] }, 500);
   };
 
-  const ask = async (t: string) => {
+  const ask = async (t: string, rulesFirst = false) => {
     me(t); const hit = QA.find((q) => q.k.test(t));
-    await botSay({ from: "bot", text: hit ? (hit.en === "DANGER" ? T.danger[l] : hit[l]) : T.unknown[l] }, 600);
+    const rule = hit ? (hit.en === "DANGER" ? T.danger[l] : hit[l]) : null;
+    if (hit?.en === "DANGER" || (rulesFirst && rule)) { await botSay({ from: "bot", text: rule! }, 600); return; }
+    setTyping(true);
+    try {
+      const hist = [...msgs.filter((m) => m.text).slice(-6).map((m) => ({ role: m.from === "me" ? "user" : "assistant", content: m.text! })), { role: "user", content: t }];
+      const ctx = known ? `${profile.sex === "m" ? "male" : "female"}, age ${profile.age ?? "?"}, ${profile.heightCm} cm, ${profile.weightKg} kg` : "";
+      const r = await fetch("/api/chat/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: hist, context: ctx }) });
+      if (r.ok) { const j = await r.json(); if (j.reply) { setTyping(false); await botSay({ from: "bot", text: j.reply }, 50); return; } }
+    } catch { /* fall back to built-in answers */ }
+    setTyping(false);
+    await botSay({ from: "bot", text: rule ?? T.unknown[l] }, 300);
   };
 
   const begin = async (id: FlowId, label: string) => {
@@ -213,7 +223,7 @@ export default function ChatWidget() {
           <motion.div className="chatwin" role="dialog" aria-label="Sehat Buddy" initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 40, scale: 0.96 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}>
             <div className="chathd">
               <div className="chatav"><Bot size={20} /></div>
-              <div style={{ flex: 1, minWidth: 0, lineHeight: 1.1 }}><b>{T.title[l]}</b><div className="xs" style={{ opacity: 0.75, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{known ? profile.name : "Health helper"}</div></div>
+              <div style={{ flex: 1, minWidth: 0, lineHeight: 1.1 }}><b>{T.title[l]}</b><div className="xs" style={{ opacity: 0.75, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{known ? profile.name : "Health helper · AI"}</div></div>
               <button className="chatlang" onClick={() => setLang(l === "en" ? "ur" : "en")} aria-label="Change language">{l === "en" ? "Roman Urdu" : "English"}</button>
               <button className="chatx" onClick={restart} aria-label={T.restart[l]} title={T.restart[l]}><RotateCcw size={16} /></button>
               <button className="chatx" onClick={() => setOpen(false)} aria-label="Close chat"><X size={18} /></button>
@@ -232,7 +242,7 @@ export default function ChatWidget() {
             ) : tips ? (
               <div className="chatq scroll">
                 <button className="chip on" onClick={() => setTips(false)}>← {T2.menuBtn[l]}</button>
-                {TIPS.map((x) => <button key={x.q} className="chip" onClick={() => ask(x[l])}>{x[l]}</button>)}
+                {TIPS.map((x) => <button key={x.q} className="chip" onClick={() => ask(x[l], true)}>{x[l]}</button>)}
               </div>
             ) : (
               <div className="chatq scroll">

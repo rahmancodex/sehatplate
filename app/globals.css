@@ -388,3 +388,10 @@ textarea.in{font-family:inherit}
 .cstep{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .cstep span{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;font:800 14px Inter;flex:none}
 @media(min-width:700px){.dodont{grid-template-columns:1fr 1fr}}
+
+.hpf{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.orrow{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font:700 12px Inter;color:var(--muted,#5b6b61);text-transform:uppercase;letter-spacing:.04em}
+.orrow:before,.orrow:after{content:"";flex:1;border-top:2px dashed var(--line,#d9d2bd)}
+.sentbox{text-align:center;padding:18px 6px}
+.rr2{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:2px dashed var(--line,#d9d2bd);font-size:13.5px}
+.rr2 span{font:700 11px Inter;text-transform:uppercase;letter-spacing:.04em;opacity:.6}

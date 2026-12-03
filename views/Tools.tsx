@@ -20,6 +20,7 @@ const T: { to: string; em: string; t: string; d: string; c: string; cat: Exclude
   { to: "/water", em: "💧", t: "Water & Roza", d: "Fill the bottle, reminder card", c: "#BDEBF2", cat: "food" },
   { to: "/plate", em: "🍽️", t: "Plate & sugar", d: "Build a plate, count spoons", c: "#FFE08A", cat: "food" },
   { to: "/fasting", em: "🌙", t: "Roza timer", d: "Sehri, iftar and 16:8 countdown", c: "#D9CCFB", cat: "food" },
+  { to: "/nutrients", em: "🥦", t: "Vitamins & minerals", d: "What each does and desi food sources", c: "#B8F08A", cat: "food" },
   { to: "/salt", em: "🧂", t: "Salt check", d: "Count the hidden salt in your day", c: "#FFE08A", cat: "food" },
   { to: "/fitness", em: "🏋️", t: "Gym & running", d: "1-rep max, pace and race times", c: "#FFD3A8", cat: "move" },
   { to: "/steps", em: "👟", t: "Steps to km", d: "Goal, distance and PDF report", c: "#BDEBF2", cat: "move" },
@@ -37,7 +38,7 @@ export default function Tools() {
   const tip = TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
   return (
     <>
-      <PageHead eyebrow="All tools" title="Your health" em="toolkit" sub="22 free tools. Your data stays on your phone. Results are estimates, not medical advice." />
+      <PageHead eyebrow="All tools" title="Your health" em="toolkit" sub="23 free tools. Your data stays on your phone. Results are estimates, not medical advice." />
       <motion.div className="tipcard" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><span>💡</span><div><b>Tip of the day</b><p>{tip}</p></div></motion.div>
       <div className="selchip" style={{ margin: "14px 0 4px" }}>
         <Seg value={cat} onChange={setCat} options={[{ value: "all", label: "All" }, { value: "body", label: "Body" }, { value: "food", label: "Food" }, { value: "move", label: "Move" }, { value: "mind", label: "Mind" }]} />
